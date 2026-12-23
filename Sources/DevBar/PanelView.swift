@@ -36,15 +36,16 @@ struct ScreenHeader: View {
     let back: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
-            Button(action: back) { Image(systemName: "chevron.left").frame(width: 20, height: 20) }
-                .buttonStyle(.borderless)
+        HStack(spacing: 4) {
+            Button(action: back) { Image(systemName: "chevron.left") }
+                .buttonStyle(.hoverIcon)
+                .help("Back")
                 .accessibilityLabel("Back")
             Text(title).font(.headline)
             Spacer()
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 6)
         Divider()
     }
 }
@@ -78,16 +79,16 @@ struct ProjectListView: View {
                 }
             }
             Divider()
-            HStack {
+            HStack(spacing: 0) {
                 Button { screen = .add } label: { Label("Add project", systemImage: "plus") }
                 Spacer()
                 Button("Settings") { screen = .settings }
                 Button("Quit") { NSApp.terminate(nil) }
                     .help("Stops all servers and quits DevBar")
             }
-            .buttonStyle(.borderless)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .buttonStyle(.hoverPlain)
+            .padding(.horizontal, 12 - HoverButtonStyle.padding)
+            .padding(.vertical, 6)
         }
         .task {
             // Runs while the list is on screen.
@@ -123,8 +124,9 @@ struct ProjectRow: View {
     private var isForeign: Bool { !state.isActive && servers.foreignPorts.contains(project.port) }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+                .padding(.trailing, 4)
             VStack(alignment: .leading, spacing: 1) {
                 Text(project.name).fontWeight(.medium)
                 Text(status).font(.caption).foregroundStyle(.secondary).help(status)
@@ -135,14 +137,17 @@ struct ProjectRow: View {
 
             if state == .running || isForeign {
                 Button("Open") { NSWorkspace.shared.open(project.url) }
+                    .buttonStyle(.hoverBordered)
                     .help("Open \(project.url.absoluteString)")
             }
-            if case .failed = state, hasLog { Button("Log", action: showLog) }
+            if case .failed = state, hasLog {
+                Button("Log", action: showLog).buttonStyle(.hoverBordered).help("Show log")
+            }
             switch state {
             case .starting, .running:
                 iconButton("stop.fill", "Stop") { await servers.stop(project) }
             case .stopping:
-                ProgressView().controlSize(.small).frame(width: 24)
+                ProgressView().controlSize(.small).frame(width: HoverButtonStyle.height)
             case .stopped, .failed:
                 iconButton("play.fill", "Start") { await servers.start(project) }
                     .disabled(isForeign)
@@ -157,26 +162,41 @@ struct ProjectRow: View {
                 Divider()
                 Button("Edit…", action: edit)
             } label: {
-                Image(systemName: "ellipsis")
+                Image(nsImage: Self.menuIcon)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .frame(width: 20)
+            .hoverIconBackground()
+            .help("More")
             .accessibilityLabel("More for \(project.name)")
         }
-        .controlSize(.small)
-        .padding(.horizontal, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
         .frame(height: 48)
         .background(isHovered ? Color.primary.opacity(0.06) : .clear)
         .onHover { isHovered = $0 }
     }
+
+    /// macOS makes a menu only as tall as its image, so the image fills the height to make all of it clickable.
+    private static let menuIcon: NSImage = {
+        let symbol = NSImage(systemSymbolName: "ellipsis", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .regular)) ?? NSImage()
+        let image = NSImage(size: NSSize(width: symbol.size.width, height: HoverButtonStyle.height), flipped: false) {
+            symbol.draw(at: NSPoint(x: 0, y: ($0.height - symbol.size.height) / 2), from: .zero,
+                        operation: .sourceOver, fraction: 1)
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
 
     private var hasLog: Bool { FileManager.default.fileExists(atPath: servers.logFile(for: project).path) }
 
     private func showLog() { NSWorkspace.shared.open(servers.logFile(for: project)) }
 
     private func iconButton(_ symbol: String, _ title: String, action: @escaping () async -> Void) -> some View {
-        Button { Task { await action() } } label: { Image(systemName: symbol).frame(width: 12) }
+        Button { Task { await action() } } label: { Image(systemName: symbol) }
+            .buttonStyle(.hoverIcon)
             .help(title)
             .accessibilityLabel("\(title) \(project.name)")
     }

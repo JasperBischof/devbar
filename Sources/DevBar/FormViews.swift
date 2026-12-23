@@ -21,20 +21,21 @@ struct AddProjectView: View {
                                 Spacer()
                                 Image(systemName: "plus").foregroundStyle(.secondary)
                             }
-                            .padding(.horizontal, 14)
+                            .padding(.horizontal, 12)
                             .frame(height: 30)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(HoverRowStyle())
                     }
                 }
             }
             Divider()
             HStack {
-                Button("Choose another folder…", action: chooseFolder).buttonStyle(.borderless)
+                Button("Choose another folder…", action: chooseFolder).buttonStyle(.hoverPlain)
                 Spacer()
             }
-            .padding(12)
+            .padding(.horizontal, 12 - HoverButtonStyle.padding)
+            .padding(.vertical, 6)
         }
         .onAppear {
             let added = Set(store.projects.map(\.path))
@@ -118,7 +119,7 @@ struct EditProjectView: View {
             HStack {
                 if !isNew {
                     if confirmsRemoval {
-                        Button("Confirm removal", role: .destructive, action: remove).foregroundStyle(.red)
+                        Button("Confirm removal", role: .destructive, action: remove)
                     } else {
                         Button("Remove") { confirmsRemoval = true }
                             .help("Removes it from DevBar. The project folder stays.")
@@ -128,12 +129,13 @@ struct EditProjectView: View {
                 if isNew {
                     Button("Add") { save(start: false) }.disabled(problem != nil)
                     Button("Add and start") { save(start: true) }
-                        .keyboardShortcut(.defaultAction).disabled(problem != nil)
+                        .buttonStyle(.hoverProminent).keyboardShortcut(.defaultAction).disabled(problem != nil)
                 } else {
                     Button("Save") { save(start: false) }
-                        .keyboardShortcut(.defaultAction).disabled(problem != nil)
+                        .buttonStyle(.hoverProminent).keyboardShortcut(.defaultAction).disabled(problem != nil)
                 }
             }
+            .buttonStyle(.hoverBordered)
             .padding(12)
         }
     }
@@ -181,6 +183,7 @@ struct SettingsView: View {
                 if let error { Text(error).font(.caption).foregroundStyle(.red) }
                 if LoginItem.needsApproval {
                     Button("Allow in System Settings…") { SMAppService.openSystemSettingsLoginItems() }
+                        .buttonStyle(.hoverBordered)
                 }
                 Text("Which servers start with DevBar is set per project, under Edit.")
                     .font(.caption).foregroundStyle(.secondary)
