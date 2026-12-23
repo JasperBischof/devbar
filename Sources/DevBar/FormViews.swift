@@ -21,7 +21,7 @@ struct AddProjectView: View {
                                 Spacer()
                                 Image(systemName: "plus").foregroundStyle(.secondary)
                             }
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, HoverButtonStyle.inset + HoverButtonStyle.padding)
                             .frame(height: 30)
                             .contentShape(Rectangle())
                         }
@@ -34,7 +34,7 @@ struct AddProjectView: View {
                 Button("Choose another folder…", action: chooseFolder).buttonStyle(.hoverPlain)
                 Spacer()
             }
-            .padding(.horizontal, 12 - HoverButtonStyle.padding)
+            .padding(.horizontal, HoverButtonStyle.inset)
             .padding(.vertical, 6)
         }
         .onAppear {

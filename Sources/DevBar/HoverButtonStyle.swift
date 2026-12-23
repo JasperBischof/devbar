@@ -13,6 +13,8 @@ struct HoverButtonStyle: ButtonStyle {
 
     static let height: CGFloat = 28
     static let padding: CGFloat = 8
+    /// Space between a highlight and the edge of the panel, as in the system's own menu bar panels.
+    static let inset: CGFloat = 5
 
     var kind = Kind.plain
     var isIcon = false
@@ -52,7 +54,7 @@ struct HoverRowStyle: ButtonStyle {
         HoverReader { isHovered, _ in
             configuration.label
                 .contentShape(Rectangle())
-                .background(Color.primary.opacity(configuration.isPressed ? 0.14 : isHovered ? 0.06 : 0))
+                .rowHighlight(opacity: configuration.isPressed ? 0.18 : isHovered ? 0.1 : 0)
         }
     }
 }
@@ -76,6 +78,14 @@ extension ButtonStyle where Self == HoverButtonStyle {
 }
 
 extension View {
+    /// Rounded and inset from the panel's edges, like the rows in the Wi-Fi menu.
+    func rowHighlight(opacity: Double) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(opacity))
+                .padding(.horizontal, HoverButtonStyle.inset)
+        }
+    }
+
     /// The hover look of `.hoverIcon` for a menu, which ignores custom button styles on macOS 13.
     func hoverIconBackground() -> some View {
         HoverReader { isHovered, _ in

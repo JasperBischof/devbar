@@ -44,7 +44,7 @@ struct ScreenHeader: View {
             Text(title).font(.headline)
             Spacer()
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, HoverButtonStyle.inset)
         .padding(.vertical, 6)
         Divider()
     }
@@ -87,7 +87,7 @@ struct ProjectListView: View {
                     .help("Stops all servers and quits DevBar")
             }
             .buttonStyle(.hoverPlain)
-            .padding(.horizontal, 12 - HoverButtonStyle.padding)
+            .padding(.horizontal, HoverButtonStyle.inset)
             .padding(.vertical, 6)
         }
         .task {
@@ -108,9 +108,9 @@ struct FittingScrollView<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) { content }.padding(.vertical, 4)
+            VStack(spacing: 0) { content }.padding(.vertical, HoverButtonStyle.inset)
         }
-        .frame(height: CGFloat(min(rows, 8)) * rowHeight + 8)
+        .frame(height: CGFloat(min(rows, 8)) * rowHeight + HoverButtonStyle.inset * 2)
     }
 }
 
@@ -170,10 +170,10 @@ struct ProjectRow: View {
             .help("More")
             .accessibilityLabel("More for \(project.name)")
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
+        .padding(.leading, HoverButtonStyle.inset + HoverButtonStyle.padding)
+        .padding(.trailing, HoverButtonStyle.inset * 2)
         .frame(height: 48)
-        .background(isHovered ? Color.primary.opacity(0.06) : .clear)
+        .rowHighlight(opacity: isHovered ? 0.1 : 0)
         .onHover { isHovered = $0 }
     }
 
