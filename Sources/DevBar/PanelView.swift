@@ -162,11 +162,12 @@ struct ProjectRow: View {
                 Divider()
                 Button("Edit…", action: edit)
             } label: {
-                Image(nsImage: Self.menuIcon)
+                Image(nsImage: Self.menuSpacer)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .hoverIconBackground()
+            .overlay { Image(systemName: "ellipsis").allowsHitTesting(false).accessibilityHidden(true) }
             .help("More")
             .accessibilityLabel("More for \(project.name)")
         }
@@ -177,18 +178,9 @@ struct ProjectRow: View {
         .onHover { isHovered = $0 }
     }
 
-    /// macOS makes a menu only as tall as its image, so the image fills the height to make all of it clickable.
-    private static let menuIcon: NSImage = {
-        let symbol = NSImage(systemSymbolName: "ellipsis", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 13, weight: .regular)) ?? NSImage()
-        let image = NSImage(size: NSSize(width: symbol.size.width, height: HoverButtonStyle.height), flipped: false) {
-            symbol.draw(at: NSPoint(x: 0, y: ($0.height - symbol.size.height) / 2), from: .zero,
-                        operation: .sourceOver, fraction: 1)
-            return true
-        }
-        image.isTemplate = true
-        return image
-    }()
+    /// Blank: macOS makes a menu only as tall as its image, so this makes the full height clickable.
+    /// It also places the image off-center, so the visible icon is drawn on top instead.
+    private static let menuSpacer = NSImage(size: NSSize(width: 1, height: HoverButtonStyle.height))
 
     private var hasLog: Bool { FileManager.default.fileExists(atPath: servers.logFile(for: project).path) }
 
