@@ -4,6 +4,8 @@ A macOS menu bar app for the websites you build for yourself.
 
 Say you made a small dashboard that only runs on your Mac. Normally you have to open a terminal and start its dev server every time you want to look at it. DevBar runs the server in the background instead, so your dashboard is always one click away in the menu bar.
 
+<img src="docs/screenshot.png" width="362" alt="The DevBar panel with two running and two stopped projects">
+
 ## Install
 
 Needs macOS 13 and Xcode's Swift tools.
